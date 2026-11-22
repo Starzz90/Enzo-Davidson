@@ -695,6 +695,7 @@ a[href*="github.com"] .redirector svg path{
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    width: 100%;
     margin-top: 15px;
 }
 
