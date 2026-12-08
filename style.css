@@ -770,6 +770,10 @@ a[href*="github.com"] .redirector svg path{
     background-size: contain;
     backdrop-filter: blur(2px);
 }
+#verilog-icon > svg[aria-hidden="true"]{
+    width: 150%;
+    height: 150%;
+}
 .lucide-icon img{
     width: 100%;
     height: 100%;
