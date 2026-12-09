@@ -1,12 +1,25 @@
+const themeToggle = document.querySelector(".theme-toggle");
+const savedTheme = localStorage.getItem("portfolio-theme");
+if (savedTheme === "dark") {
+    document.documentElement.dataset.theme = "dark";
+    themeToggle?.setAttribute("aria-pressed", "true");
+}
+
+themeToggle?.addEventListener("click", () => {
+    const isDark = document.documentElement.dataset.theme !== "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    localStorage.setItem("portfolio-theme", isDark ? "dark" : "light");
+});
+
 const skillsTrack = document.querySelector(".skills-track");
-const skillsGroup = skillsTrack.querySelector(".skills-group");
+const skillsGroup = skillsTrack?.querySelector(".skills-group");
 const skillsCarousel = document.querySelector(".skills-carousel");
-const skillsViewport = skillsCarousel.querySelector(".skills");
-const skillsButtons = skillsCarousel.querySelectorAll(".skills-button");
+const skillsViewport = skillsCarousel?.querySelector(".skills");
+const skillsButtons = skillsCarousel?.querySelectorAll(".skills-button") ?? [];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const workDetailsToggles = document.querySelectorAll(".toggle-description");
 const workDetailsAnimations = new WeakMap();
-const themeToggle = document.querySelector(".theme-toggle");
 const projectSearch = document.querySelector("#project-search");
 const projectSearchStatus = document.querySelector("#project-search-status");
 const projectEmptyMessage = document.querySelector("#project-empty");
@@ -17,25 +30,14 @@ const certificateDialog = document.querySelector(".certificate-dialog");
 const certificateDialogImage = certificateDialog.querySelector(".certificate-dialog-image");
 const certificateDialogTitle = certificateDialog.querySelector(".certificate-dialog-title");
 const certificatePreviews = Array.from(document.querySelectorAll(".certificate-preview"));
+const achievementPreviews = Array.from(document.querySelectorAll(".achievement-preview"));
 const certificateNavigationButtons = certificateDialog.querySelectorAll(".certificate-nav");
 let skillIndex = 0;
 let queuedMoves = [];
 let moving = false;
 let trackAnimation;
 let certificateIndex = 0;
-
-const savedTheme = localStorage.getItem("portfolio-theme");
-if (savedTheme === "dark") {
-    document.documentElement.dataset.theme = "dark";
-    themeToggle.setAttribute("aria-pressed", "true");
-}
-
-themeToggle.addEventListener("click", () => {
-    const isDark = document.documentElement.dataset.theme !== "dark";
-    document.documentElement.dataset.theme = isDark ? "dark" : "light";
-    themeToggle.setAttribute("aria-pressed", String(isDark));
-    localStorage.setItem("portfolio-theme", isDark ? "dark" : "light");
-});
+let activePreviews = certificatePreviews;
 
 const updateProjectResults = () => {
     const searchTerms = projectSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -59,36 +61,43 @@ const updateProjectResults = () => {
     projectEmptyMessage.hidden = visibleProjects > 0;
 };
 
-projectSearch.addEventListener("input", updateProjectResults);
-updateProjectResults();
+if (projectSearch) {
+    projectSearch.addEventListener("input", updateProjectResults);
+    updateProjectResults();
+}
 
-const showCertificate = (index) => {
-    certificateIndex = (index + certificatePreviews.length) % certificatePreviews.length;
-    const preview = certificatePreviews[certificateIndex];
+const showPreview = (index) => {
+    certificateIndex = (index + activePreviews.length) % activePreviews.length;
+    const preview = activePreviews[certificateIndex];
     const image = preview.querySelector("img");
-    const title = preview.closest(".certification-card").querySelector(".certification-name").textContent;
+    const title = preview.closest(".certification-card, .achievements-card")
+        .querySelector(".certification-name, .achievements-desc").textContent;
     certificateDialogImage.src = image.src;
     certificateDialogImage.alt = image.alt;
     certificateDialogTitle.textContent = title;
 };
 
-certificatePreviews.forEach((preview, index) => {
+const addPreviewListeners = (previews) => previews.forEach((preview, index) => {
     preview.addEventListener("click", () => {
-        showCertificate(index);
+        activePreviews = previews;
+        showPreview(index);
         certificateDialog.showModal();
     });
 });
 
+addPreviewListeners(certificatePreviews);
+addPreviewListeners(achievementPreviews);
+
 certificateNavigationButtons.forEach((button) => {
     button.addEventListener("click", () => {
-        showCertificate(certificateIndex + Number(button.dataset.direction));
+        showPreview(certificateIndex + Number(button.dataset.direction));
     });
 });
 
 certificateDialog.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
-        showCertificate(certificateIndex + (event.key === "ArrowRight" ? 1 : -1));
+        showPreview(certificateIndex + (event.key === "ArrowRight" ? 1 : -1));
     }
 });
 
@@ -157,101 +166,103 @@ const cloneSkillsGroup = (suffix) => {
     return clone;
 };
 
-skillsTrack.prepend(cloneSkillsGroup("previous"));
-skillsTrack.append(cloneSkillsGroup("next"));
+if (skillsTrack && skillsGroup && skillsViewport) {
+    skillsTrack.prepend(cloneSkillsGroup("previous"));
+    skillsTrack.append(cloneSkillsGroup("next"));
 
-const getSkillStep = () => {
-    const skills = skillsGroup.querySelectorAll(".box-skill");
-    return skills.length > 1
-        ? skills[1].offsetLeft - skills[0].offsetLeft
-        : skills[0].getBoundingClientRect().width;
-};
+    const getSkillStep = () => {
+        const skills = skillsGroup.querySelectorAll(".box-skill");
+        return skills.length > 1
+            ? skills[1].offsetLeft - skills[0].offsetLeft
+            : skills[0].getBoundingClientRect().width;
+    };
 
-const getSkillTransform = () => {
-    const step = getSkillStep();
-    const previousGroupWidth = skillsGroup.previousElementSibling.offsetWidth;
-    const skillWidth = skillsGroup.querySelector(".box-skill").offsetWidth;
-    const viewportStyles = getComputedStyle(skillsViewport);
-    const paddingLeft = parseFloat(viewportStyles.paddingLeft);
-    const paddingRight = parseFloat(viewportStyles.paddingRight);
-    const centeredOffset = (skillsViewport.clientWidth - paddingLeft - paddingRight) / 2 - skillWidth / 2;
-    const translateX = centeredOffset - previousGroupWidth - skillIndex * step;
-    return `translateX(${translateX}px)`;
-};
+    const getSkillTransform = () => {
+        const step = getSkillStep();
+        const previousGroupWidth = skillsGroup.previousElementSibling.offsetWidth;
+        const skillWidth = skillsGroup.querySelector(".box-skill").offsetWidth;
+        const viewportStyles = getComputedStyle(skillsViewport);
+        const paddingLeft = parseFloat(viewportStyles.paddingLeft);
+        const paddingRight = parseFloat(viewportStyles.paddingRight);
+        const centeredOffset = (skillsViewport.clientWidth - paddingLeft - paddingRight) / 2 - skillWidth / 2;
+        const translateX = centeredOffset - previousGroupWidth - skillIndex * step;
+        return `translateX(${translateX}px)`;
+    };
 
-const setSkillPosition = () => {
-    skillsTrack.style.transform = getSkillTransform();
-};
+    const setSkillPosition = () => {
+        skillsTrack.style.transform = getSkillTransform();
+    };
 
-const normalizeSkillIndex = () => {
-    const skillCount = skillsGroup.querySelectorAll(".box-skill").length;
-    if (skillIndex >= skillCount) {
-        skillIndex = 0;
-        setSkillPosition();
-    } else if (skillIndex < 0) {
-        skillIndex = skillCount - 1;
-        setSkillPosition();
-    }
-};
-
-const moveSkill = (direction) => {
-    if (moving) {
-        queuedMoves.push(direction);
-        return;
-    }
-
-    const from = getComputedStyle(skillsTrack).transform;
-    skillIndex += direction;
-    const to = getSkillTransform();
-    moving = true;
-
-    if (trackAnimation) {
-        trackAnimation.cancel();
-    }
-
-    trackAnimation = skillsTrack.animate(
-        [{ transform: from }, { transform: to }],
-        { duration: reducedMotion.matches ? 0 : 350, easing: "ease" }
-    );
-    trackAnimation.onfinish = () => {
-        skillsTrack.style.transform = to;
-        trackAnimation.cancel();
-        trackAnimation = undefined;
-        normalizeSkillIndex();
-        moving = false;
-        if (queuedMoves.length) {
-            moveSkill(queuedMoves.shift());
+    const normalizeSkillIndex = () => {
+        const skillCount = skillsGroup.querySelectorAll(".box-skill").length;
+        if (skillIndex >= skillCount) {
+            skillIndex = 0;
+            setSkillPosition();
+        } else if (skillIndex < 0) {
+            skillIndex = skillCount - 1;
+            setSkillPosition();
         }
     };
-};
 
-skillsButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        moveSkill(Number(button.dataset.direction));
-    });
+    const moveSkill = (direction) => {
+        if (moving) {
+            queuedMoves.push(direction);
+            return;
+        }
 
-    button.addEventListener("pointerenter", () => {
-        button.animate(
-            [{ backgroundColor: "var(--background-color)", color: "var(--accents-40)" },
-                { backgroundColor: "var(--accents-40)", color: "var(--background-color)" }],
-            { duration: 150, fill: "forwards" }
+        const from = getComputedStyle(skillsTrack).transform;
+        skillIndex += direction;
+        const to = getSkillTransform();
+        moving = true;
+
+        if (trackAnimation) {
+            trackAnimation.cancel();
+        }
+
+        trackAnimation = skillsTrack.animate(
+            [{ transform: from }, { transform: to }],
+            { duration: reducedMotion.matches ? 0 : 350, easing: "ease" }
         );
-    });
-    button.addEventListener("pointerleave", () => {
-        button.getAnimations().forEach((animation) => animation.cancel());
-        button.animate(
-            [{ backgroundColor: "var(--accents-40)", color: "var(--background-color)" },
-                { backgroundColor: "var(--background-color)", color: "var(--accents-40)" }],
-            { duration: 150, fill: "forwards" }
-        );
-    });
-});
+        trackAnimation.onfinish = () => {
+            skillsTrack.style.transform = to;
+            trackAnimation.cancel();
+            trackAnimation = undefined;
+            normalizeSkillIndex();
+            moving = false;
+            if (queuedMoves.length) {
+                moveSkill(queuedMoves.shift());
+            }
+        };
+    };
 
-window.addEventListener("resize", () => {
-    if (moving) {
-        return;
-    }
+    skillsButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            moveSkill(Number(button.dataset.direction));
+        });
+
+        button.addEventListener("pointerenter", () => {
+            button.animate(
+                [{ backgroundColor: "var(--background-color)", color: "var(--accents-40)" },
+                    { backgroundColor: "var(--accents-40)", color: "var(--background-color)" }],
+                { duration: 150, fill: "forwards" }
+            );
+        });
+        button.addEventListener("pointerleave", () => {
+            button.getAnimations().forEach((animation) => animation.cancel());
+            button.animate(
+                [{ backgroundColor: "var(--accents-40)", color: "var(--background-color)" },
+                    { backgroundColor: "var(--background-color)", color: "var(--accents-40)" }],
+                { duration: 150, fill: "forwards" }
+            );
+        });
+    });
+
+    window.addEventListener("resize", () => {
+        if (moving) {
+            return;
+        }
+        setSkillPosition();
+    });
+
     setSkillPosition();
-});
-
-setSkillPosition();
+}
