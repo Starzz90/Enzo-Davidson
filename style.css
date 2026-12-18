@@ -474,6 +474,7 @@ b{
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 10px;
+    align-self: start;
 }
 .project-card{
     display: flex;
@@ -879,9 +880,6 @@ a[href*="github.com"] .redirector svg path{
     box-sizing: border-box;
     padding-bottom: 10px;
     border-radius: 0px 0px 10px 10px;
-    border-bottom: 1px solid var(--grey);
-    border-right: 1px solid var(--grey);
-    border-left: 1px solid var(--grey);
 }
 .achievements-card{
     display: flex;
@@ -912,6 +910,7 @@ a[href*="github.com"] .redirector svg path{
 @media(max-width: 800px){
     .triple-columns{
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-self: center;
     }
     .double-columns{
         grid-template-columns: repeat(1, 1fr);
@@ -938,6 +937,7 @@ a[href*="github.com"] .redirector svg path{
 @media (max-width: 520px){
     .triple-columns{
         grid-template-columns: minmax(0, 1fr);
+        align-self: center;
     }
     .double-columns,
     .projects.is-searching{
