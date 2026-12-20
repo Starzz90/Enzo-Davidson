@@ -58,7 +58,11 @@ body{
     margin: 0;
     padding: 0;
     display: flex;
-    justify-content: center;    
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
     letter-spacing: 0.5px;
     overflow-y: auto;
 }
@@ -74,18 +78,22 @@ body{
         var(--background-color) 40%,
         var(--background-color) 100%
     );
-    padding: 10px;
+    padding: 10px clamp(12px, 3vw, 24px);
     box-sizing: border-box;
     border-radius: 5px;
     width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
     display: flex;
-    justify-content: center;    
+    justify-content: center;
+    align-items: flex-start;
     letter-spacing: 0.5px;
     background-attachment: fixed;
     overflow-y: auto;
 }
 /*Header Section*/
 .head{
+    width: 100%;
     gap: 5px;
     margin-top: 4rem;
 }
@@ -95,11 +103,13 @@ body{
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    width: 100%;
 }
 .main-head{
     font-size: calc(40px * var(--font-scale));
     color: var(--text-color);
     font-weight: 800;
+    margin: 0;
     bottom: 0;
     font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
 }
@@ -139,6 +149,7 @@ body{
     display: flex;
     align-items: flex-start;
     min-height: 100vh;
+    min-height: 100svh;
     height: auto;
     width: 100%;
     max-width: 600px;
@@ -146,6 +157,7 @@ body{
     box-sizing: border-box;
     padding: 0px 20px;
     flex-direction: column;
+    margin: 0 auto 40px;
     margin-bottom: 40px;
     animation: page-blur-in 1s linear;
 }
@@ -474,7 +486,11 @@ b{
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 10px;
-    align-self: start;
+    margin-inline: auto;
+    align-self: center;
+    justify-content: center;
+    justify-items: center;
+    width: 100%;
 }
 .project-card{
     display: flex;
@@ -731,6 +747,7 @@ a[href*="github.com"] .redirector svg path{
     align-items: center;
     justify-content: center;
     align-self: center;
+    width: 100%;
 }
 .skills-group{
     display: flex;
@@ -849,9 +866,11 @@ a[href*="github.com"] .redirector svg path{
 
 /*Achievements Section*/
 .achievements{
-    margin-top: 40px;
+    width: 100%;
+    margin: 40px auto 0;
     display: flex;
     flex-direction: column;
+    align-items: center;
 }
 .s-card{
     display: flex;
@@ -870,6 +889,7 @@ a[href*="github.com"] .redirector svg path{
     font-weight: 600;
     box-sizing: border-box;
     padding-top: 10px;
+    align-self: start;
 }
 .achieve-desc{
     background-color: var(--background-color);
@@ -887,30 +907,32 @@ a[href*="github.com"] .redirector svg path{
     border-radius: 10px;
     width: 100%;
     min-width: 0;
-    height: 100%;
+    height: auto;
     max-height: 400px;
     overflow: hidden;
     position: relative;
     transition: transform 350ms ease;
-    justify-content: center;
-    align-items: center;
 }
 .achievements-card img{
     display: block;
     width: 100%;
-    height: auto;
+    height: 130px;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
     border-radius: 10px 10px 0px 0px;
     z-index: 1;
     align-self: center;
-    max-height: 130px;
 }
 .sub-skill svg, .accent-head svg, .toggle-description svg, .redirector svg, .redirector-a svg{
     color: var(--super-accent);
 }
 @media(max-width: 800px){
     .triple-columns{
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, 1fr);
         align-self: center;
+        align-items: center;
+        width: 100%;
     }
     .double-columns{
         grid-template-columns: repeat(1, 1fr);
@@ -936,8 +958,10 @@ a[href*="github.com"] .redirector svg path{
 }
 @media (max-width: 520px){
     .triple-columns{
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         align-self: center;
+        gap: auto;
+        width: 100%;
     }
     .double-columns,
     .projects.is-searching{
@@ -1014,6 +1038,19 @@ a[href*="github.com"] .redirector svg path{
 }
 .certificate-preview{
     height: 130px;
+}
+.achievement-preview{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 130px;
+}
+.achievement-preview img{
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
 }
 .certificate-dialog{
     box-sizing: border-box;
