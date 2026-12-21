@@ -18,8 +18,8 @@
     --github: hsl(0, 100%, 99%);
     --github-r: hsl(0, 0%, 4%);
     --employer: hsla(0, 0%, 100%, 0.016);
-    --super-accent: #db5e39;
-    --dim-super-accent: #ff6e6197;
+    --super-accent: #df977d;
+    --dim-super-accent: #866b6997;
 }
 :root[data-theme="dark"]{
     --background-color: hsl(0, 0%, 0%);
@@ -40,7 +40,7 @@
     --subtles: hsl(0, 3%, 87%);
     --very-dark: hsl(0, 0%, 94%);
     --greyer: hsl(0, 0%, 68%);
-    --super-accent: #ff6739;
+    --super-accent: #e8a187;
 }
 body{
     background-color: var(--background-color);
@@ -1010,7 +1010,7 @@ a[href*="github.com"] .redirector svg path{
 .certification-card:focus-within,
 .achievements-card:hover,
 .achievements-card:focus-within{
-    border: 0.5px solid var(--super-accent);
+    pointer-events: auto;
     border-radius: 10px;
 }
 @media (prefers-reduced-motion: reduce){
@@ -1033,7 +1033,7 @@ a[href*="github.com"] .redirector svg path{
     border: 0;
     padding: 0;
     background: transparent;
-    cursor: zoom-in;
+    cursor: pointer;
     overflow: hidden;
 }
 .certificate-preview{
